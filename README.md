@@ -54,7 +54,7 @@ cada técnica en una sola lista y las busca juntas:
 | Técnica | Qué hace | Cuándo conviene |
 |---|---|---|
 | **Multi-Query** | Genera hasta 5 reformulaciones de la pregunta con distintas palabras clave. | La información puede estar expresada con terminología diferente en los documentos. |
-| **HyDE** (Hypothetical Document Embeddings) | El LLM genera un párrafo hipotético de respuesta y se busca con el embedding de ese texto en vez del de la pregunta. | Preguntas técnicas sobre ordenanzas y documentos formales. |
+| **HyDE** (Hypothetical Document Embeddings) | El LLM genera un párrafo hipotético de respuesta y se busca con los embeddings de ese texto y de la pregunta original. | Preguntas técnicas sobre ordenanzas y documentos formales. |
 | **Query Decomposition** | Descompone preguntas complejas en sub-preguntas simples e independientes. | Preguntas que mezclan múltiples aspectos (año + carrera + tipo de correlativa). |
 
 Cada técnica agrega ~3–10 segundos de latencia (una llamada al LLM local).
@@ -164,6 +164,10 @@ python ./scripts/03_build_vectordb.py `
 > Usá `--reset` siempre que hayas regenerado algún JSON de chunks para evitar
 > mezclar versiones viejas con nuevas.
 
+En macOS, `./iniciar-mac.sh` carga los mismos cuatro JSON si falta la marca
+`chroma_db/.rag-index-ready`. Para reconstruir el índice después de regenerar
+los JSON, ejecutá el comando del builder con `--reset`.
+
 ### 5. (Opcional) Probar el retrieval sin LLM
 
 ```powershell
@@ -191,7 +195,7 @@ Flags opcionales de retrieval avanzado:
 | `--hybrid` | Activa búsqueda híbrida (semántica + BM25 + RRF). |
 | `--reranker BAAI/bge-reranker-v2-m3` | Activa reranking con Cross-Encoder. Primera vez descarga ~1GB. |
 | `--multi_query` | Genera 5 variantes de la pregunta, fusiona con RRF. |
-| `--hyde` | Genera documento hipotético, busca con su embedding. |
+| `--hyde` | Agrega el embedding de un documento hipotético a la búsqueda con la pregunta original. |
 | `--decompose` | Descompone en sub-preguntas, fusiona con RRF. |
 | `--show_prompt` | Muestra el prompt enviado al LLM y detalles de debug. |
 

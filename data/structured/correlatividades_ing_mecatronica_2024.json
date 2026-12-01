@@ -5,22 +5,7 @@
   "asignaturas": [
     {
       "n": 1,
-      "nombre": "Análisis Matemático I",
-      "regimen": "1C",
-      "regular_para_cursar": [],
-      "aprobada_para_rendir_final": [],
-      "anio": 1
-    },
-    {
-      "n": 2,
-      "nombre": "Fundamentos de Ingeniería Mecatrónica",
-      "regimen": "1C",
-      "regular_para_cursar": [],
-      "aprobada_para_rendir_final": [],
-      "anio": 1
-    },
-    {
-      "n": 3,
+      "codigo": "EIM01",
       "nombre": "Álgebra y Geometría Analítica I",
       "regimen": "1C",
       "regular_para_cursar": [],
@@ -28,7 +13,17 @@
       "anio": 1
     },
     {
-      "n": 4,
+      "n": 2,
+      "codigo": "EIM02",
+      "nombre": "Análisis Matemático I",
+      "regimen": "1C",
+      "regular_para_cursar": [],
+      "aprobada_para_rendir_final": [],
+      "anio": 1
+    },
+    {
+      "n": 3,
+      "codigo": "EIM03",
       "nombre": "Sistemas de Representación",
       "regimen": "1C",
       "regular_para_cursar": [],
@@ -36,7 +31,17 @@
       "anio": 1
     },
     {
+      "n": 4,
+      "codigo": "EIM04",
+      "nombre": "Fundamentos de Ingeniería Mecatrónica",
+      "regimen": "1C",
+      "regular_para_cursar": [],
+      "aprobada_para_rendir_final": [],
+      "anio": 1
+    },
+    {
       "n": 5,
+      "codigo": "EIM05",
       "nombre": "Fundamentos de Informática",
       "regimen": "1C",
       "regular_para_cursar": [],
@@ -45,348 +50,654 @@
     },
     {
       "n": 6,
+      "codigo": "EIM06",
       "nombre": "Álgebra y Geometría Analítica II",
       "regimen": "2C",
-      "regular_para_cursar": [3],
-      "aprobada_para_rendir_final": [3],
+      "regular_para_cursar": [
+        1
+      ],
+      "aprobada_para_rendir_final": [
+        1
+      ],
       "anio": 1
     },
     {
       "n": 7,
+      "codigo": "EIM07",
       "nombre": "Análisis Matemático II",
       "regimen": "2C",
-      "regular_para_cursar": [1],
-      "aprobada_para_rendir_final": [1],
+      "regular_para_cursar": [
+        2
+      ],
+      "aprobada_para_rendir_final": [
+        2
+      ],
       "anio": 1
     },
     {
       "n": 8,
+      "codigo": "EIM08",
       "nombre": "Física I",
       "regimen": "2C",
-      "regular_para_cursar": [1, 3],
-      "aprobada_para_rendir_final": [1, 3],
+      "regular_para_cursar": [
+        2
+      ],
+      "aprobada_para_rendir_final": [
+        2
+      ],
       "anio": 1
     },
     {
       "n": 9,
+      "codigo": "EIM09",
       "nombre": "Introducción a la Computación",
       "regimen": "2C",
-      "regular_para_cursar": [5],
-      "aprobada_para_rendir_final": [5],
+      "regular_para_cursar": [
+        4
+      ],
+      "aprobada_para_rendir_final": [
+        4
+      ],
       "anio": 1
     },
     {
       "n": 10,
-      "nombre": "Química General",
-      "regimen": "2C",
-      "regular_para_cursar": [1],
-      "aprobada_para_rendir_final": [1],
-      "anio": 1
+      "codigo": "EIM10",
+      "nombre": "Análisis Matemático III",
+      "regimen": "1C",
+      "regular_para_cursar": [
+        6,
+        7
+      ],
+      "aprobada_para_rendir_final": [
+        6,
+        7
+      ],
+      "anio": 2
     },
     {
       "n": 11,
-      "nombre": "Análisis Matemático III",
+      "codigo": "EIM11",
+      "nombre": "Física II",
       "regimen": "1C",
-      "regular_para_cursar": [6, 7],
-      "aprobada_para_rendir_final": [6, 7],
+      "regular_para_cursar": [
+        5,
+        8
+      ],
+      "aprobada_para_rendir_final": [
+        5,
+        8
+      ],
       "anio": 2
     },
     {
       "n": 12,
-      "nombre": "Física II",
+      "codigo": "EIM12",
+      "nombre": "Computación I",
       "regimen": "1C",
-      "regular_para_cursar": [8],
-      "aprobada_para_rendir_final": [8],
+      "regular_para_cursar": [
+        3,
+        9
+      ],
+      "aprobada_para_rendir_final": [
+        3,
+        9
+      ],
       "anio": 2
     },
     {
       "n": 13,
-      "nombre": "Computación I",
+      "codigo": "EIM13",
+      "nombre": "Análisis y Producción de Textos para Comunicación",
       "regimen": "1C",
-      "regular_para_cursar": [9],
-      "aprobada_para_rendir_final": [9],
+      "regular_para_cursar": [
+        4
+      ],
+      "aprobada_para_rendir_final": [
+        4
+      ],
       "anio": 2
     },
     {
       "n": 14,
+      "codigo": "EIM14",
       "nombre": "Inglés I",
       "regimen": "1C",
-      "regular_para_cursar": [],
-      "aprobada_para_rendir_final": [],
+      "regular_para_cursar": [
+        4
+      ],
+      "aprobada_para_rendir_final": [
+        4
+      ],
       "anio": 2
     },
     {
       "n": 15,
-      "nombre": "Probabilidad y Estadística",
-      "regimen": "1C",
-      "regular_para_cursar": [11],
-      "aprobada_para_rendir_final": [11],
+      "codigo": "EIM15",
+      "nombre": "Computación II",
+      "regimen": "2C",
+      "regular_para_cursar": [
+        12
+      ],
+      "aprobada_para_rendir_final": [
+        12
+      ],
       "anio": 2
     },
     {
       "n": 16,
+      "codigo": "EIM16",
       "nombre": "Análisis Matemático IV",
       "regimen": "2C",
-      "regular_para_cursar": [11],
-      "aprobada_para_rendir_final": [11],
+      "regular_para_cursar": [
+        10
+      ],
+      "aprobada_para_rendir_final": [
+        10
+      ],
       "anio": 2
     },
     {
       "n": 17,
-      "nombre": "Mecánica Racional",
+      "codigo": "EIM17",
+      "nombre": "Inglés II",
       "regimen": "2C",
-      "regular_para_cursar": [8, 6],
-      "aprobada_para_rendir_final": [8, 6],
+      "regular_para_cursar": [
+        11
+      ],
+      "aprobada_para_rendir_final": [
+        11
+      ],
       "anio": 2
     },
     {
       "n": 18,
+      "codigo": "EIM18",
       "nombre": "Electrotecnia",
       "regimen": "2C",
-      "regular_para_cursar": [13, 14],
-      "aprobada_para_rendir_final": [13, 14],
+      "regular_para_cursar": [
+        13,
+        14
+      ],
+      "aprobada_para_rendir_final": [
+        13,
+        14
+      ],
       "anio": 2
     },
     {
       "n": 19,
-      "nombre": "Computación II",
+      "codigo": "EIM19",
+      "nombre": "Probabilidad y Estadística",
       "regimen": "2C",
-      "regular_para_cursar": [13],
-      "aprobada_para_rendir_final": [13],
+      "regular_para_cursar": [
+        10
+      ],
+      "aprobada_para_rendir_final": [
+        10
+      ],
       "anio": 2
     },
     {
       "n": 20,
+      "codigo": "EIM20",
       "nombre": "Cálculo Numérico",
       "regimen": "1C",
-      "regular_para_cursar": [15, 19],
-      "aprobada_para_rendir_final": [15, 16],
+      "regular_para_cursar": [
+        16
+      ],
+      "aprobada_para_rendir_final": [
+        16
+      ],
       "anio": 3
     },
     {
       "n": 21,
+      "codigo": "EIM21",
       "nombre": "Ciencia de los Materiales",
       "regimen": "1C",
-      "regular_para_cursar": [10],
-      "aprobada_para_rendir_final": [10],
+      "regular_para_cursar": [
+        17
+      ],
+      "aprobada_para_rendir_final": [
+        17
+      ],
       "anio": 3
     },
     {
       "n": 22,
+      "codigo": "EIM22",
       "nombre": "Mecanismos y Elementos de Máquinas",
       "regimen": "1C",
-      "regular_para_cursar": [17],
-      "aprobada_para_rendir_final": [17],
+      "regular_para_cursar": [
+        17
+      ],
+      "aprobada_para_rendir_final": [
+        17
+      ],
       "anio": 3
     },
     {
       "n": 23,
+      "codigo": "EIM23",
       "nombre": "Liderazgo, Negociación y Trabajo en Equipo",
       "regimen": "1C",
-      "regular_para_cursar": [14],
-      "aprobada_para_rendir_final": [14],
+      "regular_para_cursar": [
+        18
+      ],
+      "aprobada_para_rendir_final": [
+        18
+      ],
       "anio": 3
     },
     {
       "n": 24,
+      "codigo": "EIM24",
       "nombre": "Inteligencia Artificial",
       "regimen": "1C",
-      "regular_para_cursar": [16, 15, 19],
-      "aprobada_para_rendir_final": [16, 15, 19],
+      "regular_para_cursar": [
+        16,
+        15,
+        19
+      ],
+      "aprobada_para_rendir_final": [
+        16,
+        15,
+        19
+      ],
       "anio": 3
     },
     {
       "n": 25,
+      "codigo": "EIM25",
       "nombre": "Laboratorio de Mediciones Eléctricas y Electrónicas",
       "regimen": "2C",
-      "regular_para_cursar": [18],
-      "aprobada_para_rendir_final": [18],
+      "regular_para_cursar": [
+        21
+      ],
+      "aprobada_para_rendir_final": [
+        21
+      ],
       "anio": 3
     },
     {
       "n": 26,
+      "codigo": "EIM26",
       "nombre": "Máquinas Eléctricas Industriales",
       "regimen": "2C",
-      "regular_para_cursar": [22],
-      "aprobada_para_rendir_final": [22],
+      "regular_para_cursar": [
+        22
+      ],
+      "aprobada_para_rendir_final": [
+        22
+      ],
       "anio": 3
     },
     {
       "n": 27,
+      "codigo": "EIM27",
       "nombre": "Fundamentos de Electrónica Digital",
       "regimen": "2C",
-      "regular_para_cursar": [18],
-      "aprobada_para_rendir_final": [18],
+      "regular_para_cursar": [
+        24
+      ],
+      "aprobada_para_rendir_final": [
+        24
+      ],
       "anio": 3
     },
     {
       "n": 28,
-      "nombre": "Fundamentos de Mecánica de los Sólidos y Fluidos",
+      "codigo": "EIM28",
+      "nombre": "Investigación Operativa",
       "regimen": "2C",
-      "regular_para_cursar": [17, 21],
-      "aprobada_para_rendir_final": [17, 21],
+      "regular_para_cursar": [
+        20,
+        24
+      ],
+      "aprobada_para_rendir_final": [
+        20,
+        24
+      ],
       "anio": 3
     },
     {
       "n": 29,
-      "nombre": "Investigación Operativa",
+      "codigo": "EIM29",
+      "nombre": "Fundamentos de Mecánica de los Sólidos y Fluidos",
       "regimen": "2C",
-      "regular_para_cursar": [24],
-      "aprobada_para_rendir_final": [24],
+      "regular_para_cursar": [
+        21
+      ],
+      "aprobada_para_rendir_final": [
+        21
+      ],
       "anio": 3
     },
     {
       "n": 30,
-      "nombre": "Automatización Industrial",
+      "codigo": "EIM30",
+      "nombre": "Fundamentos de Instalaciones Eléctricas",
       "regimen": "1C",
-      "regular_para_cursar": [25, 26],
-      "aprobada_para_rendir_final": [25, 26],
+      "regular_para_cursar": [
+        25
+      ],
+      "aprobada_para_rendir_final": [
+        25
+      ],
       "anio": 4
     },
     {
       "n": 31,
-      "nombre": "Robótica Industrial",
+      "codigo": "EIM31",
+      "nombre": "Automatización Industrial",
       "regimen": "1C",
-      "regular_para_cursar": [22, 27],
-      "aprobada_para_rendir_final": [22, 27],
+      "regular_para_cursar": [
+        27
+      ],
+      "aprobada_para_rendir_final": [
+        27
+      ],
       "anio": 4
     },
     {
       "n": 32,
+      "codigo": "EIM32",
       "nombre": "Sistemas Digitales",
       "regimen": "1C",
-      "regular_para_cursar": [27, 28],
-      "aprobada_para_rendir_final": [27, 28],
+      "regular_para_cursar": [
+        27,
+        28
+      ],
+      "aprobada_para_rendir_final": [
+        27,
+        28
+      ],
       "anio": 4
     },
     {
       "n": 33,
+      "codigo": "EIM33",
       "nombre": "Sistemas de Tiempo Real",
       "regimen": "1C",
-      "regular_para_cursar": [24, 27],
-      "aprobada_para_rendir_final": [24, 27],
+      "regular_para_cursar": [
+        27,
+        28
+      ],
+      "aprobada_para_rendir_final": [
+        27,
+        28
+      ],
       "anio": 4
     },
     {
       "n": 34,
-      "nombre": "Seminario de Actualización Tecnológica",
+      "codigo": "EIM34",
+      "nombre": "Organización Industrial",
       "regimen": "1C",
-      "regular_para_cursar": [29],
-      "aprobada_para_rendir_final": [29],
-      "anio": 4
+      "regular_para_cursar": [],
+      "aprobada_para_rendir_final": [],
+      "anio": 4,
+      "correlativas_texto_fuente": "17.24",
+      "regular_para_cursar_no_verificadas": [
+        17,
+        24
+      ],
+      "aprobada_para_rendir_final_no_verificadas": [
+        17,
+        24
+      ],
+      "observacion_correlativas_no_verificadas": "El texto oficial extraído presenta literalmente “17.24” en ambas columnas. La separación entre los números no se pudo verificar visualmente; por eso no se incluyen como correlativas confirmadas."
     },
     {
       "n": 35,
-      "nombre": "Redes de Comunicaciones Industriales",
-      "regimen": "2C",
-      "regular_para_cursar": [30],
-      "aprobada_para_rendir_final": [30],
+      "codigo": "EIM35",
+      "nombre": "Seminario de Actualización Tecnológica",
+      "regimen": "1C",
+      "regular_para_cursar": [
+        24
+      ],
+      "aprobada_para_rendir_final": [
+        24
+      ],
       "anio": 4
     },
     {
       "n": 36,
+      "codigo": "EIM36",
       "nombre": "Tecnología Mecánica",
       "regimen": "2C",
-      "regular_para_cursar": [26],
-      "aprobada_para_rendir_final": [26],
+      "regular_para_cursar": [
+        26
+      ],
+      "aprobada_para_rendir_final": [
+        26
+      ],
       "anio": 4
     },
     {
       "n": 37,
-      "nombre": "Organización Industrial",
+      "codigo": "EIM37",
+      "nombre": "Robótica Industrial I",
       "regimen": "2C",
-      "regular_para_cursar": [23, 29],
-      "aprobada_para_rendir_final": [23, 29],
+      "regular_para_cursar": [
+        31,
+        32,
+        33
+      ],
+      "aprobada_para_rendir_final": [
+        31,
+        32,
+        33
+      ],
       "anio": 4
     },
     {
       "n": 38,
+      "codigo": "EIM38",
       "nombre": "Diseño de Sistemas Mecatrónicos",
       "regimen": "2C",
-      "regular_para_cursar": [31],
-      "aprobada_para_rendir_final": [31],
+      "regular_para_cursar": [
+        31
+      ],
+      "aprobada_para_rendir_final": [
+        31
+      ],
       "anio": 4
     },
     {
       "n": 39,
-      "nombre": "Automatización y Datos en Tiempo Real",
+      "codigo": "EIM39",
+      "nombre": "Redes de Comunicaciones Industriales",
       "regimen": "2C",
-      "regular_para_cursar": [33],
-      "aprobada_para_rendir_final": [33],
+      "regular_para_cursar": [
+        30,
+        35
+      ],
+      "aprobada_para_rendir_final": [
+        30,
+        35
+      ],
       "anio": 4
     },
     {
       "n": 40,
+      "codigo": "EIM40",
       "nombre": "Tecnología Industrial",
-      "regimen": "1C",
-      "regular_para_cursar": [36, 37],
-      "aprobada_para_rendir_final": [36, 37],
-      "anio": 5
+      "regimen": "2C",
+      "regular_para_cursar": [
+        34
+      ],
+      "aprobada_para_rendir_final": [
+        34
+      ],
+      "anio": 4
     },
     {
       "n": 41,
-      "nombre": "Control de Accionamientos Mecatrónicos",
-      "regimen": "1C",
-      "regular_para_cursar": [38],
-      "aprobada_para_rendir_final": [38],
-      "anio": 5
+      "codigo": "EIM41",
+      "nombre": "Economía, Formulación y Evaluación de Proyectos",
+      "regimen": "2C",
+      "regular_para_cursar": [
+        34
+      ],
+      "aprobada_para_rendir_final": [
+        34
+      ],
+      "anio": 4
     },
     {
       "n": 42,
-      "nombre": "Robótica Industrial II",
+      "codigo": "EIM42",
+      "nombre": "Control de Accionamientos Mecatrónicos",
       "regimen": "1C",
-      "regular_para_cursar": [31, 38],
-      "aprobada_para_rendir_final": [31, 38],
+      "regular_para_cursar": [
+        36,
+        38
+      ],
+      "aprobada_para_rendir_final": [
+        36,
+        38
+      ],
       "anio": 5
     },
     {
       "n": 43,
-      "nombre": "Economía y Evaluación de Proyectos",
+      "codigo": "EIM43",
+      "nombre": "Robótica Industrial II",
       "regimen": "1C",
-      "regular_para_cursar": [37],
-      "aprobada_para_rendir_final": [37],
+      "regular_para_cursar": [
+        37,
+        38
+      ],
+      "aprobada_para_rendir_final": [
+        37,
+        38
+      ],
       "anio": 5
     },
     {
       "n": 44,
+      "codigo": "EIM44",
       "nombre": "Tecnología Aplicada al Control de Sistemas Mecatrónicos",
-      "regimen": "2C",
-      "regular_para_cursar": [39, 41],
-      "aprobada_para_rendir_final": [39, 41],
+      "regimen": "1C",
+      "regular_para_cursar": [
+        38
+      ],
+      "aprobada_para_rendir_final": [
+        38
+      ],
       "anio": 5
     },
     {
       "n": 45,
-      "nombre": "Higiene y Seguridad Industrial",
-      "regimen": "2C",
-      "regular_para_cursar": [40],
-      "aprobada_para_rendir_final": [40],
+      "codigo": "EIM45",
+      "nombre": "Modelos y Simulación de Sistemas",
+      "regimen": "1C",
+      "regular_para_cursar": [
+        39,
+        40
+      ],
+      "aprobada_para_rendir_final": [
+        39,
+        40
+      ],
       "anio": 5
     },
     {
       "n": 46,
-      "nombre": "Legislación y Ética Profesional",
+      "codigo": "EIM46",
+      "nombre": "Higiene y Seguridad Industrial",
       "regimen": "2C",
-      "regular_para_cursar": [43],
-      "aprobada_para_rendir_final": [43],
+      "regular_para_cursar": [
+        41
+      ],
+      "aprobada_para_rendir_final": [
+        41
+      ],
       "anio": 5
     },
     {
       "n": 47,
-      "nombre": "Proyecto Final",
+      "codigo": "EIM47",
+      "nombre": "Gestión Ambiental",
       "regimen": "2C",
-      "regular_para_cursar": [40, 41, 42, 43],
-      "aprobada_para_rendir_final": [44, 45, 46],
+      "regular_para_cursar": [
+        43
+      ],
+      "aprobada_para_rendir_final": [
+        43
+      ],
       "anio": 5
     },
     {
       "n": 48,
+      "codigo": "EIM48",
+      "nombre": "Legislación y Ética Profesional",
+      "regimen": "2C",
+      "regular_para_cursar": [
+        45
+      ],
+      "aprobada_para_rendir_final": [
+        45
+      ],
+      "anio": 5
+    },
+    {
+      "n": 49,
+      "codigo": "EIM49",
+      "nombre": "Automatización y Datos en Tiempo Real",
+      "regimen": "2C",
+      "regular_para_cursar": [
+        42,
+        44
+      ],
+      "aprobada_para_rendir_final": [
+        42,
+        44
+      ],
+      "anio": 5
+    },
+    {
+      "n": 50,
+      "codigo": "EIM50",
       "nombre": "Práctica Profesional Supervisada",
       "regimen": "Anual",
-      "regular_para_cursar": [36, 37, 38, 39, 40, 41],
-      "aprobada_para_rendir_final": [46, 47, 48, 49],
+      "regular_para_cursar": [
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "aprobada_para_rendir_final": [
+        46,
+        47,
+        48,
+        49
+      ],
+      "anio": 5
+    },
+    {
+      "n": 51,
+      "codigo": "EIM51",
+      "nombre": "Proyecto de Ingeniería Mecatrónica",
+      "regimen": "Anual",
+      "regular_para_cursar": [
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "aprobada_para_rendir_final": [
+        50
+      ],
       "anio": 5
     }
   ],
-  "fuente_anio": "Ordenanza CS N° 234/23 - Anexo I - Plan de Correlatividades (Camino Crítico)"
+  "fuente_anio": "Ordenanza CS N° 234/23 - Anexo I - Plan de Correlatividades - UNLaR",
+  "fuente_url": "https://digesto.unlar.edu.ar/archivos/3550_HCS-234-2023_1786874.pdf"
 }

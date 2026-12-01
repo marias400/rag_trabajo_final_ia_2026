@@ -1,104 +1,78 @@
-import sys
+"""Prueba de integración de la CLI con ChromaDB local y transporte HTTP simulado."""
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
-sys.path.insert(0, str(Path("./scripts").resolve()))
+import runpy
+import sys
+import unittest
+from unittest.mock import Mock, patch
 
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
 import rag_core
-import time
-from unittest.mock import patch
-
-# Mock responses for LMStudio to avoid timeout issues during testing
-def mock_lmstudio_chat(messages, base_url, model, temperature, timeout, max_tokens=None):
-    prompt_str = str(messages)
-    
-    # Mocking the Router Response
-    if "ROUTER_SYSTEM_PROMPT" in prompt_str or "RETRIEVAL: SI" in prompt_str or "Sos el enrutador" in prompt_str:
-        return "RETRIEVAL: SI\nPREGUNTA: correlativas de Cálculo Numérico Ingeniería en Sistemas\nESTRATEGIA: multi_query\nRAZON: test multi_query"
-        
-    # Mocking Multi-Query Response
-    if "Generá 5 formas diferentes de preguntar lo mismo" in prompt_str:
-        return "¿Cuáles son las materias previas de Cálculo Numérico?\n¿Qué necesito aprobar para Cálculo Numérico?\nrequisitos Cálculo Numérico\nmaterias previas Cálculo Numérico\n¿Qué materias son prerequisito de Cálculo Numérico?"
-        
-    # Mocking HyDE Response
-    if "RESPUESTA HIPOTÉTICA:" in prompt_str:
-        return "Para cursar Cálculo Numérico se requiere tener aprobada Análisis Matemático II."
-        
-    # Mocking Query Decomposition Response
-    if "sub-preguntas simples" in prompt_str:
-        return "¿Qué correlativas tiene Cálculo Numérico?\n¿Cuáles son las materias de Sistemas?"
-        
-    return "Mocked response from LLM."
 
 
-@patch("rag_core.call_lmstudio_chat", side_effect=mock_lmstudio_chat)
-def main(mock_chat):
-    print("=== TEST PIPELINE RAG (MOCKED LLM) ===")
-    history = []
-    question = "¿Qué correlativas tiene Cálculo Numérico en Sistemas?"
-    base_url = "http://localhost:1234"
-    model = "local-model"
-    timeout = 30
-    
-    print("\n1. Testing route_query (Router)...")
-    try:
-        t0 = time.time()
-        necesita_retrieval, pregunta_busqueda, strategy, reason = rag_core.route_query(
-            history, question, base_url, model, timeout
-        )
-        t1 = time.time()
-        print(f"Time: {t1-t0:.2f}s")
-        print(f"Necesita retrieval: {necesita_retrieval}")
-        print(f"Pregunta busqueda: {pregunta_busqueda}")
-        print(f"Strategy: {strategy}")
-        print(f"Reason: {reason}")
-    except Exception as e:
-        print(f"ERROR in route_query: {e}")
-        return
+class PipelineIntegration(unittest.TestCase):
+    def test_cli_asks_for_career_before_calling_the_model(self):
+        cli = str(ROOT / "scripts" / "05_rag_query.py")
+        output = StringIO()
+        argv = [cli, "--query", "¿Qué correlativas tiene Cálculo Numérico?", "--agent"]
+        with patch.object(sys, "argv", argv), redirect_stdout(output), patch.object(
+            rag_core.requests, "post"
+        ) as post:
+            runpy.run_path(cli, run_name="__main__")
 
-    print("\n2. Testing Query Enhancement (Multi-Query)...")
-    try:
-        t0 = time.time()
-        variants = rag_core.generate_multi_queries(pregunta_busqueda, base_url, model, timeout)
-        t1 = time.time()
-        print(f"Time: {t1-t0:.2f}s")
-        print(f"Variants: {variants}")
-    except Exception as e:
-        print(f"ERROR in Multi-Query: {e}")
-        return
+        post.assert_not_called()
+        self.assertIn(rag_core.curriculum.CAREER_PROMPT, output.getvalue())
 
-    print("\n3. Testing Retrieval (Hybrid + RRF + Reranker)...")
-    db_path = "./chroma_db"
-    collection_name = "curriculum"
-    embedding_model = "paraphrase-multilingual-MiniLM-L12-v2"
-    reranker = "BAAI/bge-reranker-v2-m3"
-    
-    try:
-        t0 = time.time()
-        # using the multi-query variants for testing retrieve_with_multi_query
-        all_queries = [pregunta_busqueda] + variants
-        
-        print("  - Running retrieve_with_multi_query (this triggers BM25 + Semantic + RRF internally)...")
-        results = rag_core.retrieve_with_multi_query(
-            queries=all_queries,
-            db_path=db_path,
-            collection_name=collection_name,
-            model_name=embedding_model,
-            n_results=5,
-            use_hybrid=True,
-            reranker_model=reranker
-        )
-        t1 = time.time()
-        print(f"Time: {t1-t0:.2f}s")
-        print(f"Retrieved {len(results)} chunks after Reranking:")
-        for i, (doc, meta, score) in enumerate(results):
-            print(f"  [{i}] Score: {score:.4f} | Source: {meta.get('source')} (Page {meta.get('page')})")
-            print(f"      {doc[:100]}...")
-    except Exception as e:
-        print(f"ERROR in Retrieval: {e}")
-        import traceback
-        traceback.print_exc()
-        return
-        
-    print("\n=== PIPELINE OK ===")
+    def test_cli_abstains_if_search_returns_no_evidence(self):
+        cli = str(ROOT / "scripts" / "05_rag_query.py")
+        output = StringIO()
+        argv = [cli, "--query", "¿Cuál es el perfil de egreso?", "--db_path", "otra_base"]
+        with patch.object(sys, "argv", argv), redirect_stdout(output), patch.object(
+            rag_core, "retrieve_chunks", return_value=[]
+        ) as retrieve, patch.object(rag_core.requests, "post") as post:
+            runpy.run_path(cli, run_name="__main__")
 
-if __name__ == '__main__':
-    main()
+        retrieve.assert_called_once()
+        post.assert_not_called()
+        self.assertIn(rag_core.NO_EVIDENCE_MESSAGE, output.getvalue())
+
+    def test_cli_router_multiquery_hybrid_reranker_and_generation(self):
+        question = "¿Qué correlativas tiene Cálculo Numérico en Ingeniería en Sistemas?"
+        variants = [
+            "Materias previas de Cálculo Numérico en Ingeniería en Sistemas",
+            "Requisitos para cursar Cálculo Numérico en Ingeniería en Sistemas",
+        ]
+        replies = [
+            f"RETRIEVAL: SI\nPREGUNTA: {question}\nESTRATEGIA: multi_query\nRAZON: prueba",
+            "\n".join(variants),
+            "Respuesta de prueba con el contexto recuperado.",
+        ]
+        responses = []
+        for reply in replies:
+            response = Mock()
+            response.json.return_value = {"choices": [{"message": {"content": reply}}]}
+            responses.append(response)
+
+        cli = str(ROOT / "scripts" / "05_rag_query.py")
+        argv = [cli, "--query", question, "--agent", "--hybrid", "--show_prompt",
+                "--reranker", "BAAI/bge-reranker-v2-m3", "--db_path", str(ROOT / "chroma_db")]
+        output = StringIO()
+        with patch.object(sys, "argv", argv), redirect_stdout(output), patch.object(
+            rag_core.requests, "post", side_effect=responses
+        ) as post:
+            runpy.run_path(cli, run_name="__main__")
+
+        self.assertEqual(post.call_count, 3)
+        self.assertIn("[multi_query] 2 variantes:", output.getvalue())
+        final_message = post.call_args.kwargs["json"]["messages"][-1]["content"]
+        self.assertIn(question, final_message)
+        first_fragment = final_message.split("--- FRAGMENTO 2", 1)[0]
+        self.assertIn("Ordenanza CS N° 232/23", first_fragment)
+        self.assertIn("Correlativas para cursar Cálculo Numérico", first_fragment)
+        self.assertIn(replies[-1], output.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -44,15 +44,33 @@ def lista_a_texto(lista: list, asignaturas: dict) -> str:
 
 
 def build_chunk_text(asig: dict, asignaturas: dict, carrera: str, plan: str) -> str:
+    unverified_course = asig.get("regular_para_cursar_no_verificadas", [])
+    unverified_exam = asig.get("aprobada_para_rendir_final_no_verificadas", [])
     regular = lista_a_texto(asig["regular_para_cursar"], asignaturas)
     aprobada = lista_a_texto(asig["aprobada_para_rendir_final"], asignaturas)
+    if unverified_course and not asig["regular_para_cursar"]:
+        regular = "pendientes de verificación"
+    if unverified_exam and not asig["aprobada_para_rendir_final"]:
+        aprobada = "pendientes de verificación"
     anio_txt = f" Corresponde al {asig['anio']}° año de la carrera." if "anio" in asig else ""
-    return (
-        f"Correlativas, correlatividades y requisitos de la asignatura: {asig['nombre']} (N° {asig['n']}) de la carrera {carrera}, {plan}.{anio_txt}\n"
+    code = f" [{asig['codigo']}]" if asig.get("codigo") else ""
+    text = (
+        f"Correlativas, correlatividades y requisitos de la asignatura: {asig['nombre']} (N° {asig['n']}{code}) de la carrera {carrera}, {plan}.{anio_txt}\n"
         f"Régimen de cursado: {asig['regimen']}.\n"
         f"Correlativas para cursar {asig['nombre']} (tener REGULAR): {regular}.\n"
         f"Correlativas para rendir examen final de {asig['nombre']} (tener APROBADA): {aprobada}."
     )
+    if unverified_course or unverified_exam:
+        detail = asig.get("observacion_correlativas_no_verificadas")
+        parts = []
+        if unverified_course:
+            parts.append("para cursar: " + ", ".join(str(n) for n in unverified_course))
+        if unverified_exam:
+            parts.append("para rendir final: " + ", ".join(str(n) for n in unverified_exam))
+        text += "\nReferencias del PDF no verificadas contra la numeración del plan (" + "; ".join(parts) + "). No se consideran requisitos confirmados."
+        if detail:
+            text += f" {detail}"
+    return text
 
 
 ORDINAL = {1: "primer", 2: "segundo", 3: "tercer", 4: "cuarto", 5: "quinto"}

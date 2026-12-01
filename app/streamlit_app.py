@@ -53,6 +53,19 @@ def fuente_label(meta: dict) -> str:
     return f"{fuente}{pagina}"
 
 
+def render_hyde(draft: str | None, reason: str | None = None) -> None:
+    if draft is None and reason is None:
+        return
+    title = "💡 HyDE: documento hipotético generado"
+    if reason:
+        title = "💡 HyDE: borrador descartado" if draft else "💡 HyDE: sin documento"
+    with st.expander(title, expanded=False):
+        if reason:
+            st.caption(reason)
+        if draft:
+            st.text(draft)
+
+
 def render_fragmentos(retrieved: list, use_hybrid: bool = False, use_reranker: bool = False,
                       use_multi_query: bool = False, use_decompose: bool = False) -> None:
     n = len(retrieved)
@@ -63,7 +76,7 @@ def render_fragmentos(retrieved: list, use_hybrid: bool = False, use_reranker: b
                 badge_color = "#121A21"
                 badge_border = "#2196F3"
                 badge_icon  = "📌"
-                badge_text  = "Forzado (keyword)"
+                badge_text  = "Fuente directa"
                 score_txt   = ""
             elif use_reranker:
                 badge_color = "#201A10"
@@ -277,7 +290,7 @@ with st.sidebar:
         )
         use_hyde = st.checkbox(
             "💡 HyDE (Hypothetical Document Embeddings)", value=False,
-            help="Genera un parrafo hipotetico de respuesta y lo embeddea en lugar de la pregunta."
+            help="Agrega un párrafo hipotético de respuesta a la búsqueda con la pregunta original."
         )
         use_decompose = st.checkbox(
             "🔍 Query Decomposition", value=False,
@@ -465,6 +478,9 @@ if "history" not in st.session_state:
 
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
+        if msg.get("error"):
+            st.error(msg["content"])
+            continue
         st.markdown(msg["content"])
         if msg["role"] == "assistant":
             # Mostrar la decisión de enrutamiento
@@ -473,6 +489,9 @@ for msg in st.session_state.messages:
                     st.caption(f"🧭 router → RETRIEVAL: SI | pregunta reformulada: *{msg['pregunta_busqueda']}*")
                 elif msg.get("necesita_retrieval") is False:
                     st.caption("🧭 router → RETRIEVAL: NO")
+
+            if msg.get("local_mode") and (show_prompt or show_debug_pipeline):
+                st.caption(f"Ruta: {msg['local_mode']} · sin expansión de consulta")
 
             # Mostrar la decisión del agente
             if msg.get("strategy") and msg.get("necesita_retrieval"):
@@ -494,9 +513,7 @@ for msg in st.session_state.messages:
                     for j, q in enumerate(msg["variants"], start=1):
                         prefix = "**[original]**" if j == 1 else f"**{j}.**"
                         st.markdown(f"{prefix} {q}")
-            if msg.get("hyde_doc"):
-                with st.expander("💡 HyDE: documento hipotetico generado", expanded=False):
-                    st.text(msg["hyde_doc"])
+            render_hyde(msg.get("hyde_doc"), msg.get("hyde_reason"))
 
             if show_prompt and msg.get("current_message"):
                 with st.expander("🔍 Prompt enviado al LLM", expanded=False):
@@ -523,10 +540,32 @@ if question:
 
     recent_history = st.session_state.history[-2 * N_HISTORY_TURNS:]
 
+    default_plan = Path(db_path).resolve() == Path("./chroma_db").resolve() and collection_name == "curriculum"
+    local = rag_core.curriculum.resolve(question, st.session_state.history, curriculum=default_plan)
+    effective_question = question
+    if local is None and default_plan:
+        effective_question, immediate_answer = rag_core.prepare_retrieval_question(
+            question, st.session_state.history,
+        )
+        if immediate_answer:
+            mode = "Aclaración de carrera" if immediate_answer == rag_core.curriculum.CAREER_PROMPT else "Sin evidencia"
+            local = rag_core.curriculum.Answer(mode, question, immediate_answer, [])
+    if local:
+        st.session_state.history.extend([
+            {"role": "user", "content": question}, {"role": "assistant", "content": local.text},
+        ])
+        st.session_state.messages.append({
+            "role": "assistant", "content": local.text, "retrieved": local.evidence,
+            "necesita_retrieval": bool(local.evidence), "pregunta_busqueda": local.query,
+            "local_mode": local.mode,
+        })
+        st.rerun()
+
     with st.chat_message("assistant"):
         retrieved = None
         answer = ""
         hyde_doc = None
+        hyde_reason = None
         sub_queries = None
         variants = None
         current_message = ""
@@ -534,7 +573,7 @@ if question:
         try:
             with st.spinner("Analizando pregunta y decidiendo estrategia..."):
                 necesita_retrieval, pregunta_busqueda, strategy, reason = rag_core.route_query(
-                    recent_history, question, lmstudio_url, lmstudio_model, router_timeout,
+                    recent_history, effective_question, lmstudio_url, lmstudio_model, router_timeout,
                     api_key=api_key,
                 )
 
@@ -596,16 +635,15 @@ if question:
                 if use_hyde:
                     with st.spinner("Generando documento hipotetico (HyDE)..."):
                         try:
-                            hyde_doc = rag_core.generate_hyde_document(
+                            hyde_doc, hyde_reason = rag_core.generate_hyde_attempt(
                                 pregunta_busqueda, lmstudio_url, lmstudio_model, router_timeout,
                                 api_key=api_key,
                             )
-                            all_queries.append(hyde_doc)
+                            if hyde_doc and hyde_reason is None:
+                                all_queries.append(hyde_doc)
                         except rag_core.LMStudioError:
-                            hyde_doc = None
-                    if hyde_doc:
-                        with st.expander("💡 HyDE: documento hipotetico generado", expanded=False):
-                            st.text(hyde_doc)
+                            hyde_reason = "El proveedor no pudo generar el borrador."
+                    render_hyde(hyde_doc, hyde_reason)
 
                 debug_data = {} if show_debug_pipeline else None
                 with st.spinner(f"Recuperando fragmentos relevantes ({len(all_queries)} queries)..."):
@@ -622,25 +660,35 @@ if question:
                             debug_data=debug_data,
                         )
 
-                current_message = rag_core.build_rag_user_message(pregunta_busqueda, retrieved)
+                if retrieved:
+                    current_message = rag_core.build_rag_user_message(
+                        pregunta_busqueda, retrieved, original=effective_question,
+                    )
+                else:
+                    answer = rag_core.NO_EVIDENCE_MESSAGE
             else:
-                current_message = question
+                current_message = effective_question
 
-            if show_prompt and necesita_retrieval:
-                with st.expander("🔍 Prompt enviado al LLM", expanded=False):
-                    st.text(current_message)
+            if current_message:
+                if show_prompt and necesita_retrieval:
+                    with st.expander("🔍 Prompt enviado al LLM", expanded=False):
+                        st.text(current_message)
 
-            messages = [{"role": "system", "content": rag_core.SYSTEM_PROMPT}]
-            messages.extend(recent_history)
-            messages.append({"role": "user", "content": current_message})
+                messages = [{"role": "system", "content": rag_core.SYSTEM_PROMPT}]
+                messages.extend(recent_history)
+                messages.append({"role": "user", "content": current_message})
 
-            with st.spinner(f"Generando respuesta ({provider_name})..."):
-                answer = rag_core.call_lmstudio_chat(
-                    messages, lmstudio_url, lmstudio_model, temperature, timeout,
-                    api_key=api_key,
-                )
+                with st.spinner(f"Generando respuesta ({provider_name})..."):
+                    answer = rag_core.call_lmstudio_chat(
+                        messages, lmstudio_url, lmstudio_model, temperature, timeout,
+                        api_key=api_key,
+                    )
         except rag_core.LMStudioError as e:
-            st.error(str(e))
+            error_message = str(e)
+            st.session_state.messages.append({
+                "role": "assistant", "content": error_message, "error": True,
+            })
+            st.error(error_message)
             st.stop()
 
         st.markdown(answer)
@@ -663,9 +711,10 @@ if question:
         "necesita_retrieval": necesita_retrieval,
         "pregunta_busqueda": pregunta_busqueda,
         "hyde_doc": hyde_doc,
+        "hyde_reason": hyde_reason,
         "sub_queries": sub_queries,
         "variants": variants,
-        "current_message": current_message if necesita_retrieval else None,
+        "current_message": current_message if necesita_retrieval and current_message else None,
         "strategy": strategy if necesita_retrieval else None,
         "reason": reason if necesita_retrieval else None,
         "debug_data": debug_data if show_debug_pipeline else None,

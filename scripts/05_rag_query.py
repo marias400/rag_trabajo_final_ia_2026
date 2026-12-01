@@ -21,8 +21,8 @@ Dos modos:
 
 Técnicas de mejora de query (flags independientes, combinables):
   --multi_query  Genera hasta 5 preguntas alternativas y fusiona resultados con RRF.
-  --hyde         HyDE: embeddea un documento hipotético de respuesta en lugar de
-                 la pregunta (mejor recall semántico en corpus técnico).
+  --hyde         HyDE: busca con los embeddings de la pregunta original y de un
+                 documento hipotético de respuesta.
   --decompose    Descompone preguntas complejas en sub-preguntas simples.
 
 Toda la lógica de recuperación, router y llamadas a LMStudio vive en
@@ -132,13 +132,36 @@ def _build_retrieval(pregunta_busqueda: str, args, label: str = "") -> list:
     return retrieved
 
 
+def uses_default_plan(args):
+    from pathlib import Path
+    return Path(args.db_path).resolve() == Path("./chroma_db").resolve() and args.collection == "curriculum"
+
+
+def resolve_local(question, history, args):
+    result = rag_core.curriculum.resolve(question, history, curriculum=uses_default_plan(args))
+    if result:
+        if args.show_prompt:
+            print(f"[router] {result.mode} · {result.query}")
+        print(result.text)
+    return result
+
+
 def run_single_shot(args) -> None:
-    pregunta = args.query
+    if resolve_local(args.query, [], args):
+        return
+    question = args.query
+    if uses_default_plan(args):
+        question, immediate_answer = rag_core.prepare_retrieval_question(question, [])
+        if immediate_answer:
+            print(immediate_answer)
+            return
+    pregunta = question
+    necesita = True
     if args.agent:
         print("🤖 [Agente] Analizando la pregunta...")
         try:
             necesita, p_reform, strat, reason = rag_core.route_query(
-                [], args.query, args.lmstudio_url, args.lmstudio_model, args.router_timeout
+                [], question, args.lmstudio_url, args.lmstudio_model, args.router_timeout
             )
             pregunta = p_reform
             args.decompose = (strat == "decompose")
@@ -157,9 +180,11 @@ def run_single_shot(args) -> None:
         except rag_core.LMStudioError as e:
             sys.exit(f"Error en router: {e}")
 
-    retrieved = _build_retrieval(pregunta, args)
-
-    user_message = rag_core.build_rag_user_message(pregunta, retrieved)
+    retrieved = _build_retrieval(pregunta, args) if necesita else []
+    if necesita and not retrieved:
+        print(rag_core.NO_EVIDENCE_MESSAGE)
+        return
+    user_message = rag_core.build_rag_user_message(pregunta, retrieved, original=question) if necesita else question
     messages = [
         {"role": "system", "content": rag_core.SYSTEM_PROMPT},
         {"role": "user", "content": user_message},
@@ -187,7 +212,8 @@ def run_single_shot(args) -> None:
     print(answer)
     print("=" * 80)
 
-    print_fragmentos(retrieved, args)
+    if retrieved:
+        print_fragmentos(retrieved, args)
 
 
 def run_chat(args) -> None:
@@ -207,11 +233,25 @@ def run_chat(args) -> None:
             print("Chau!")
             break
 
+        local = resolve_local(question, history, args)
+        if local:
+            history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": local.text}])
+            continue
+
+        effective_question = question
+        if uses_default_plan(args):
+            effective_question, immediate_answer = rag_core.prepare_retrieval_question(question, history)
+            if immediate_answer:
+                print(f"\nAsistente: {immediate_answer}\n")
+                history.extend([{"role": "user", "content": question},
+                                {"role": "assistant", "content": immediate_answer}])
+                continue
+
         recent_history = history[-2 * N_HISTORY_TURNS:] if N_HISTORY_TURNS > 0 else []
 
         try:
             necesita_retrieval, pregunta_busqueda, strategy, reason = rag_core.route_query(
-                recent_history, question, args.lmstudio_url, args.lmstudio_model, args.router_timeout
+                recent_history, effective_question, args.lmstudio_url, args.lmstudio_model, args.router_timeout
             )
         except rag_core.LMStudioError as e:
             print(f"\n⚠️  {e}\n")
@@ -240,10 +280,17 @@ def run_chat(args) -> None:
             except rag_core.LMStudioError as e:
                 print(f"\n⚠️  {e}\n")
                 continue
-            current_message = rag_core.build_rag_user_message(pregunta_busqueda, retrieved)
+            if not retrieved:
+                print(f"\nAsistente: {rag_core.NO_EVIDENCE_MESSAGE}\n")
+                history.extend([{"role": "user", "content": question},
+                                {"role": "assistant", "content": rag_core.NO_EVIDENCE_MESSAGE}])
+                continue
+            current_message = rag_core.build_rag_user_message(
+                pregunta_busqueda, retrieved, original=effective_question,
+            )
         else:
             retrieved = None
-            current_message = question
+            current_message = effective_question
 
         messages = [{"role": "system", "content": rag_core.SYSTEM_PROMPT}]
         messages.extend(recent_history)
@@ -296,7 +343,7 @@ def main():
     parser.add_argument("--multi_query", action="store_true",
                          help="Multi-Query: genera hasta 5 preguntas alternativas y fusiona resultados con RRF.")
     parser.add_argument("--hyde", action="store_true",
-                         help="HyDE: genera un documento hipotético de respuesta y lo embeddea en lugar de la pregunta.")
+                         help="HyDE: agrega un documento hipotético de respuesta a la búsqueda con la pregunta original.")
     parser.add_argument("--decompose", action="store_true",
                          help="Query Decomposition: descompone preguntas complejas en sub-preguntas simples.")
     args = parser.parse_args()
